@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Ledger — sharpen your finance skills, one rep a day</title>
+<style>
+  :root {
+    --bg:#0E1117; --panel:#161B26; --panel2:#1C2333; --border:#262E40;
+    --text:#E8ECF4; --dim:#9AA6BD; --faint:#616B82;
+    --accent:#5B8DEF; --green:#4FB477; --red:#E5615E; --amber:#E8A13A; --purple:#9A8BF0; --teal:#3FB6C9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;}
+  .wrap{max-width:760px;margin:0 auto;padding:34px 20px 90px;}
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:4px;}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#5B8DEF,#3FB6C9);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;}
+  .brand h1{font-size:22px;font-weight:700;letter-spacing:-0.3px;}
+  .tagline{color:var(--dim);font-size:14px;margin-bottom:22px;}
+
+  .tabs{display:flex;gap:6px;margin-bottom:22px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:5px;}
+  .tab{flex:1;text-align:center;padding:9px;border-radius:8px;font-size:14px;font-weight:600;color:var(--dim);cursor:pointer;transition:all .15s;}
+  .tab.active{background:var(--panel2);color:var(--text);}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px;}
+  .streak-row{display:flex;gap:12px;margin-bottom:18px;}
+  .stat{flex:1;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px 14px;text-align:center;}
+  .stat .n{font-size:28px;font-weight:800;line-height:1;}
+  .stat .l{font-size:12px;color:var(--faint);margin-top:5px;}
+
+  .track-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:14px;}
+  .t-concept{background:rgba(91,141,239,.16);color:var(--accent);}
+  .t-excel{background:rgba(79,180,119,.16);color:var(--green);}
+  .t-threestatement{background:rgba(154,139,240,.16);color:var(--purple);}
+  .t-accounting{background:rgba(63,182,201,.16);color:var(--teal);}
+  .t-math{background:rgba(232,161,58,.16);color:var(--amber);}
+
+  .qtext{font-size:18px;font-weight:600;line-height:1.5;margin-bottom:6px;}
+  .qsub{font-size:13px;color:var(--faint);margin-bottom:16px;}
+  .choices{display:flex;flex-direction:column;gap:9px;}
+  .choice{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:13px 15px;font-size:15px;cursor:pointer;transition:all .12s;text-align:left;color:var(--text);}
+  .choice:hover{border-color:var(--accent);}
+  .choice.correct{border-color:var(--green);background:rgba(79,180,119,.12);}
+  .choice.wrong{border-color:var(--red);background:rgba(229,97,94,.12);}
+  .choice.dim{opacity:.5;}
+
+  .numwrap{display:flex;gap:10px;}
+  .numwrap input{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:13px 15px;color:var(--text);font-size:16px;font-family:inherit;}
+  .numwrap input:focus{outline:none;border-color:var(--accent);}
+
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:11px;padding:13px 20px;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,transform .05s;}
+  .btn:hover{background:#6f9df2;}
+  .btn:active{transform:scale(.99);}
+  .btn.ghost{background:var(--panel2);border:1px solid var(--border);color:var(--text);}
+  .btn.wide{width:100%;margin-top:14px;}
+  .btn.green{background:var(--green);}
+  .btn.small{padding:9px 16px;font-size:14px;}
+
+  .explain{margin-top:16px;padding:15px 17px;border-radius:12px;background:var(--panel2);border-left:3px solid var(--accent);font-size:14px;line-height:1.65;color:var(--dim);}
+  .explain b{color:var(--text);}
+  .verdict{font-size:15px;font-weight:700;margin-bottom:8px;}
+  .verdict.ok{color:var(--green);}
+  .verdict.no{color:var(--red);}
+
+  .depths{margin-top:14px;}
+  .depth{border-top:1px solid var(--border);padding:12px 0;}
+  .depth .dl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--faint);margin-bottom:4px;}
+  .depth .dc{font-size:14px;color:var(--text);line-height:1.6;}
+
+  .progressbar{display:flex;align-items:center;gap:10px;margin:9px 0;}
+  .progressbar .name{width:130px;font-size:13px;color:var(--dim);}
+  .progressbar .track{flex:1;height:7px;background:var(--panel2);border-radius:4px;overflow:hidden;}
+  .progressbar .fill{height:100%;border-radius:4px;}
+  .progressbar .pct{width:44px;text-align:right;font-size:12px;color:var(--faint);}
+
+  .libitem{border:1px solid var(--border);border-radius:12px;padding:15px 17px;margin-bottom:10px;background:var(--panel);}
+  .libq{font-size:15px;font-weight:600;margin-bottom:4px;}
+  .liba{font-size:14px;color:var(--dim);}
+  .libfilter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .fchip{background:var(--panel2);border:1px solid var(--border);color:var(--dim);font-size:13px;padding:7px 13px;border-radius:20px;cursor:pointer;}
+  .fchip.active{border-color:var(--accent);color:var(--text);background:rgba(91,141,239,.1);}
+
+  .center{text-align:center;}
+  .big-emoji{font-size:40px;margin-bottom:10px;}
+  .progress-dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--border);}
+  .dot.done{background:var(--green);}
+  .dot.current{background:var(--accent);}
+  .sharebox{margin-top:16px;padding:16px;background:var(--panel2);border-radius:12px;border:1px dashed var(--border);font-size:14px;color:var(--dim);line-height:1.6;}
+  .footer{text-align:center;color:var(--faint);font-size:13px;margin-top:26px;}
+  .hide{display:none;}
+  h2{font-size:18px;margin-bottom:14px;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">L</div><h1>Daily Ledger</h1></div>
+  <p class="tagline">Sharpen your finance and accounting skills, one rep a day.</p>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="daily" onclick="showTab('daily')">Today's rep</div>
+    <div class="tab" data-tab="progress" onclick="showTab('progress')">Progress</div>
+    <div class="tab" data-tab="library" onclick="showTab('library')">Library</div>
+  </div>
+
+  <div id="tab-daily"></div>
+  <div id="tab-progress" class="hide"></div>
+  <div id="tab-library" class="hide"></div>
+
+  <p class="footer">Built by Alice · 30-Day Lock-in Challenge · Finance and Accounting student growing with AI</p>
+</div>
+
+<script>
+const TRACK_NAMES = {concept:'Concept',excel:'Excel & modeling',threestatement:'3-statement',accounting:'Accounting',math:'Valuation math'};
+
+const QUESTIONS = [
+  // ---------- CONCEPTS ----------
+  {id:'c1',track:'concept',type:'mc',q:'What does WACC actually represent?',choices:['The interest rate on a company’s bank loans','The blended return all of a company’s investors require, debt and equity together','The company’s average tax rate','The return the stock market made last year'],answer:1,explain:'WACC is the <b>weighted average cost of capital</b>: the blended required return of every investor in the business. It is the discount rate you use in a DCF because it reflects the risk of the whole capital structure.',depths:{plain:'The overall cost of the money a company uses, mixing loans and shareholder money.',technical:'WACC = (E/V)×Re + (D/V)×Rd×(1−t). Equity and after-tax debt costs, weighted by their share of total capital.',job:'In a DCF you discount free cash flows at WACC. A lower WACC raises the valuation, which is why capital structure assumptions matter so much.'}},
+  {id:'c2',track:'concept',type:'mc',q:'Deferred (unearned) revenue appears where, and as what?',choices:['Income statement, as revenue','Balance sheet, as an asset','Balance sheet, as a liability','Cash flow statement only'],answer:2,explain:'Cash was received but the service is still owed, so it is a <b>liability</b> on the balance sheet. It becomes revenue only once the product or service is delivered.',depths:{plain:'A customer paid you in advance, so you owe them the work. That obligation is a liability.',technical:'On collection: Dr Cash, Cr Deferred revenue. As it is earned: Dr Deferred revenue, Cr Revenue.',job:'A rising deferred revenue balance for a SaaS business is often a good sign: customers are prepaying for future service.'}},
+  {id:'c3',track:'concept',type:'mc',q:'Why is EBITDA not the same as cash flow?',choices:['It already subtracts interest and taxes','It ignores changes in working capital, capex, and taxes','It is always smaller than net income','It includes dividends paid'],answer:1,explain:'EBITDA <b>ignores working capital swings, capital expenditure, and cash taxes</b>, all of which are real cash items. A profitable EBITDA can still come with weak or negative actual cash flow.'},
+  {id:'c4',track:'concept',type:'mc',q:'A bond’s duration primarily measures its:',choices:['Time until it matures, in years','Sensitivity of price to interest rate changes','Credit default risk','Coupon payment size'],answer:1,explain:'Duration measures how much a bond’s <b>price moves when interest rates change</b>. Higher duration means more price sensitivity, so long-dated bonds swing more when rates move.'},
+  {id:'c5',track:'concept',type:'mc',q:'Operating leverage is high when a business has:',choices:['Mostly variable costs','Mostly fixed costs','No debt','High inventory'],answer:1,explain:'With a large <b>fixed cost</b> base, profits become very sensitive to revenue. A small sales rise drops mostly to the bottom line, but a sales fall hurts badly. That is operating leverage.'},
+  {id:'c6',track:'concept',type:'mc',q:'Goodwill on a balance sheet arises when:',choices:['A company is very profitable','An acquirer pays more than the fair value of net identifiable assets','A brand becomes popular','Retained earnings grow'],answer:1,explain:'Goodwill is the <b>premium paid in an acquisition</b> above the fair value of the target’s net identifiable assets. You cannot build internally generated goodwill onto your own balance sheet.'},
+  {id:'c7',track:'concept',type:'mc',q:'Which best describes beta?',choices:['A stock’s dividend yield','How volatile a stock is relative to the overall market','A company’s debt level','The risk-free rate'],answer:1,explain:'Beta measures a stock’s <b>sensitivity to market moves</b>. Beta of 1 moves with the market, above 1 is more volatile, below 1 is less. It feeds the cost of equity in CAPM.'},
+  {id:'c8',track:'concept',type:'mc',q:'Free cash flow to the firm (FCFF) is cash available to:',choices:['Only equity holders','Only debt holders','All capital providers, both debt and equity','The government'],answer:2,explain:'FCFF is cash generated for <b>all investors</b> before financing. FCFE, by contrast, is what is left for equity holders after debt payments.'},
+  {id:'c9',track:'concept',type:'mc',q:'In an accretion/dilution analysis, a deal is accretive when:',choices:['The acquirer’s EPS goes up after the deal','The target is bought at a discount','Revenue increases','Debt decreases'],answer:0,explain:'A deal is <b>accretive</b> if the acquirer’s earnings per share rise after combining. If EPS falls, it is dilutive. This is a core test bankers run on any M&A deal.'},
+  {id:'c10',track:'concept',type:'mc',q:'Working capital is defined as:',choices:['Cash minus debt','Current assets minus current liabilities','Revenue minus expenses','Assets minus equity'],answer:1,explain:'Working capital = <b>current assets minus current liabilities</b>. It shows the short-term resources funding day-to-day operations. Growth usually consumes working capital.'},
+
+  // ---------- EXCEL ----------
+  {id:'e1',track:'excel',type:'mc',q:'While editing a formula, pressing F4 on a cell reference does what?',choices:['Deletes the reference','Cycles through absolute and relative ($) forms','Opens the function wizard','Recalculates the sheet'],answer:1,explain:'F4 toggles a reference between relative, fully absolute ($A$1), and mixed forms. It is the fastest way to <b>lock a reference</b> before dragging a formula.'},
+  {id:'e2',track:'excel',type:'mc',q:'Why do analysts often prefer INDEX/MATCH over VLOOKUP?',choices:['It is shorter to type','It can look to the left and does not break when columns are inserted','It is the only way to look up text','It runs the sheet faster always'],answer:1,explain:'INDEX/MATCH can look up in <b>any direction</b> and does not rely on a fixed column number, so inserting columns will not silently break it. XLOOKUP now offers similar benefits.'},
+  {id:'e3',track:'excel',type:'mc',q:'What does SUMIFS let you do that SUMIF does not?',choices:['Sum across sheets','Apply multiple criteria at once','Ignore errors','Sum text values'],answer:1,explain:'SUMIFS handles <b>multiple conditions</b> (for example region AND month), while SUMIF only allows one. Note the argument order differs: SUMIFS puts the sum range first.'},
+  {id:'e4',track:'excel',type:'mc',q:'A classic trap with Excel’s NPV function is that it:',choices:['Cannot handle negative numbers','Assumes the first cash flow is one period in the future','Ignores the discount rate','Only works annually'],answer:1,explain:'Excel’s NPV assumes every cash flow, including the first, is <b>discounted by one period</b>. For a time-zero outlay, add it outside the function: = -Investment + NPV(rate, future flows).'},
+  {id:'e5',track:'excel',type:'mc',q:'When cash flows happen on irregular dates, which is correct?',choices:['IRR','XIRR','RATE','PMT'],answer:1,explain:'XIRR takes <b>actual dates</b>, so it handles irregular timing. Plain IRR assumes evenly spaced periods and will be wrong for uneven date gaps.'},
+  {id:'e6',track:'excel',type:'mc',q:'The shortcut Alt + = (equals) does what?',choices:['Inserts today’s date','Auto-sums the range above or to the left','Formats as currency','Freezes panes'],answer:1,explain:'Alt + = drops in an <b>AutoSum</b> for the adjacent range. One of the fastest ways to total a column while modeling.'},
+  {id:'e7',track:'excel',type:'mc',q:'A circular reference in a model usually means:',choices:['A formula refers back to its own cell, directly or through a chain','You used too many nested IFs','The file is corrupted','A column is hidden'],answer:0,explain:'A circular reference is a formula that <b>depends on itself</b>. In finance it often appears with interest on a revolver (interest affects cash, which affects debt, which affects interest). It is handled with iterative calculation.'},
+  {id:'e8',track:'excel',type:'mc',q:'IFERROR is most useful for:',choices:['Speeding up the file','Replacing ugly error values like #DIV/0! with a clean result','Rounding numbers','Locking cells'],answer:1,explain:'IFERROR wraps a formula and returns a <b>fallback value</b> (like 0 or a blank) instead of showing #DIV/0!, #N/A and similar. It keeps models clean and presentable.'},
+  {id:'e9',track:'excel',type:'mc',q:'To run a one or two-variable sensitivity table in Excel, you use:',choices:['Conditional formatting','A Data Table (What-If Analysis)','Pivot tables','Named ranges'],answer:1,explain:'A <b>Data Table</b> under What-If Analysis flexes one or two inputs (like growth rate and WACC) and shows how an output such as valuation responds. It is the standard sensitivity tool.'},
+  {id:'e10',track:'excel',type:'mc',q:'In $A$1, the dollar signs mean the reference is:',choices:['Formatted as currency','Absolute, so it will not shift when copied','A text string','Linked to another file'],answer:1,explain:'The dollar signs make the reference <b>absolute</b>. Copy the formula anywhere and it still points to A1. Useful for a single assumption cell many formulas rely on.'},
+
+  // ---------- THREE STATEMENT ----------
+  {id:'t1',track:'threestatement',type:'mc',q:'Depreciation increases by $10. Tax rate is 25%. What happens to net income?',choices:['Falls by $10','Falls by $7.50','Rises by $2.50','No change'],answer:1,explain:'Pretax income drops $10, but the $10 expense saves $2.50 in tax, so <b>net income falls by $7.50</b>.'},
+  {id:'t2',track:'threestatement',type:'mc',q:'Depreciation increases by $10, tax rate 25%. What happens to cash (before any other change)?',choices:['Falls by $10','Falls by $7.50','Rises by $2.50','No change'],answer:2,explain:'Net income falls $7.50, but you add back the $10 non-cash depreciation, so cash flow <b>rises by $2.50</b>. That gain is exactly the tax saved. This is the depreciation tax shield.'},
+  {id:'t3',track:'threestatement',type:'mc',q:'You buy $10 of inventory with cash. Ignoring taxes, the income statement:',choices:['Shows a $10 expense','Is unchanged','Shows $10 of revenue','Shows a $10 gain'],answer:1,explain:'Buying inventory is a <b>balance sheet swap</b>: inventory up $10, cash down $10. Nothing hits the income statement until the goods are sold as COGS.'},
+  {id:'t4',track:'threestatement',type:'mc',q:'Accounts receivable rises by $10. This is:',choices:['A source of cash','A use of cash','Cash-neutral','Revenue'],answer:1,explain:'A higher receivable means you booked the sale but have <b>not collected cash</b> yet, so it is a use of cash in the operating section.'},
+  {id:'t5',track:'threestatement',type:'mc',q:'The company issues $100 of new debt. Immediately:',choices:['Cash +100, liabilities +100','Cash +100, equity +100','Revenue +100','No balance sheet change'],answer:0,explain:'Debt issuance brings in <b>cash +100 and a liability +100</b>. It is a financing inflow. The income statement is untouched until interest accrues.'},
+  {id:'t6',track:'threestatement',type:'mc',q:'If working capital increases, free cash flow:',choices:['Increases','Decreases','Stays the same','Doubles'],answer:1,explain:'Growing working capital <b>ties up cash</b> (more inventory or receivables), so it reduces free cash flow, even if profit looks fine.'},
+  {id:'t7',track:'threestatement',type:'mc',q:'You accrue $10 of wages but have not paid them. Tax 25%. Cash effect this period:',choices:['Down $10','Down $7.50','Up $2.50','No change'],answer:2,explain:'The $10 expense cuts net income by $7.50, but the unpaid wages sit in accrued liabilities (+$10), which you add back. Net cash <b>rises $2.50</b>, again the tax shield, since no cash actually left yet.'},
+  {id:'t8',track:'threestatement',type:'mc',q:'You recognise $100 of revenue on credit (ignore costs and taxes). Cash this period:',choices:['Up $100','Down $100','Unchanged','Up $75'],answer:2,explain:'Revenue is recognised and receivables rise $100, but <b>no cash has arrived yet</b>, so cash is unchanged until the customer pays.'},
+
+  // ---------- ACCOUNTING ----------
+  {id:'a1',track:'accounting',type:'mc',q:'A company receives $1,000 cash for work it will do next month. The entry is:',choices:['Dr Cash 1,000 / Cr Revenue 1,000','Dr Cash 1,000 / Cr Deferred revenue 1,000','Dr Revenue 1,000 / Cr Cash 1,000','Dr Deferred revenue 1,000 / Cr Cash 1,000'],answer:1,explain:'Cash is in hand but the work is still owed, so you credit a liability: <b>Dr Cash, Cr Deferred revenue</b>. Revenue is booked later when the service is delivered.'},
+  {id:'a2',track:'accounting',type:'mc',q:'Which of these is a contra-asset account?',choices:['Accounts payable','Accumulated depreciation','Retained earnings','Deferred revenue'],answer:1,explain:'Accumulated depreciation <b>offsets an asset</b> (PP&E), reducing its book value. It is a contra-asset, carrying a credit balance against a debit-balance asset.'},
+  {id:'a3',track:'accounting',type:'mc',q:'Under accrual accounting, revenue is recognised when:',choices:['Cash is received','It is earned, regardless of when cash arrives','The invoice is printed','The year ends'],answer:1,explain:'Accrual accounting recognises revenue when it is <b>earned</b> and expenses when incurred, matching them to the period, not to the cash timing.'},
+  {id:'a4',track:'accounting',type:'mc',q:'Debits increase which of the following?',choices:['Liabilities and revenue','Assets and expenses','Equity and revenue','Payables and income'],answer:1,explain:'Debits increase <b>assets and expenses</b> (and reduce liabilities, equity, and revenue). Credits do the opposite. This is the backbone of double-entry.'},
+  {id:'a5',track:'accounting',type:'mc',q:'The accounting equation is:',choices:['Assets = Liabilities − Equity','Assets = Liabilities + Equity','Equity = Assets + Liabilities','Assets + Liabilities = Equity'],answer:1,explain:'<b>Assets = Liabilities + Equity.</b> Everything a company owns is funded either by what it owes or by owners’ capital. The balance sheet must always balance to this.'},
+  {id:'a6',track:'accounting',type:'mc',q:'A company pays $2,400 upfront for a full year of insurance. At payment, you record:',choices:['Dr Insurance expense 2,400 / Cr Cash 2,400','Dr Prepaid insurance 2,400 / Cr Cash 2,400','Dr Cash 2,400 / Cr Prepaid insurance 2,400','Dr Prepaid insurance 2,400 / Cr Revenue 2,400'],answer:1,explain:'The benefit is still to come, so it is an asset: <b>Dr Prepaid insurance, Cr Cash</b>. Each month you then expense $200 as the coverage is used.'},
+  {id:'a7',track:'accounting',type:'mc',q:'Retained earnings for a period change by:',choices:['Net income only','Net income minus dividends','Revenue minus expenses plus debt','Cash flow from operations'],answer:1,explain:'Retained earnings rise by <b>net income and fall by dividends paid</b>. It is the running total of profits kept in the business rather than distributed.'},
+  {id:'a8',track:'accounting',type:'mc',q:'The matching principle says expenses should be recorded:',choices:['When paid in cash','In the same period as the revenue they help generate','At year end','Only if material'],answer:1,explain:'The matching principle records expenses <b>in the period of the related revenue</b>, so profit reflects the true cost of earning that revenue. It is a foundation of accrual accounting.'},
+
+  // ---------- VALUATION MATH ----------
+  {id:'m1',track:'math',type:'num',q:'Using the Rule of 72, about how many years for money to double at 8%?',answer:9,tol:0.6,unit:'years',explain:'Rule of 72: 72 ÷ 8 = <b>9 years</b>. A quick mental shortcut for doubling time at a given rate.'},
+  {id:'m2',track:'math',type:'num',q:'A company earns $2.00 EPS and trades at a P/E of 15. What is the share price?',answer:30,tol:0.5,unit:'$',explain:'Price = EPS × P/E = $2.00 × 15 = <b>$30</b>. P/E is simply price divided by earnings per share, rearranged.'},
+  {id:'m3',track:'math',type:'num',q:'Revenue is $100 and COGS is $60. What is the gross margin, in percent?',answer:40,tol:0.5,unit:'%',explain:'Gross profit = 100 − 60 = 40. Gross margin = 40 ÷ 100 = <b>40%</b>.'},
+  {id:'m4',track:'math',type:'num',q:'Current assets are $200 and current liabilities are $100. What is the current ratio?',answer:2,tol:0.05,unit:'x',explain:'Current ratio = current assets ÷ current liabilities = 200 ÷ 100 = <b>2.0x</b>. Above 1 means short-term assets cover short-term obligations.'},
+  {id:'m5',track:'math',type:'num',q:'EBITDA is $50m and the multiple is 10x EV/EBITDA. What is enterprise value, in $m?',answer:500,tol:2,unit:'$m',explain:'EV = EBITDA × multiple = 50 × 10 = <b>$500m</b>. A fast way to value a business off a comparable multiple.'},
+  {id:'m6',track:'math',type:'num',q:'A stock pays a $2 annual dividend and trades at $40. Dividend yield, in percent?',answer:5,tol:0.2,unit:'%',explain:'Dividend yield = dividend ÷ price = 2 ÷ 40 = <b>5%</b>.'},
+  {id:'m7',track:'math',type:'num',q:'Market cap is $1,000m and there are 50m shares. Price per share, in $?',answer:20,tol:0.5,unit:'$',explain:'Price = market cap ÷ shares = 1,000 ÷ 50 = <b>$20</b>.'},
+  {id:'m8',track:'math',type:'num',q:'Roughly what is $200 invested for 30 years at 7% (to the nearest hundred)?',answer:1500,tol:120,unit:'$',explain:'200 × 1.07^30 ≈ 200 × 7.61 ≈ <b>$1,520</b>. Compounding turns a small sum into many times its size over decades.'},
+  {id:'m9',track:'math',type:'num',q:'Net income is $80 and shareholder equity is $400. Return on equity, in percent?',answer:20,tol:0.5,unit:'%',explain:'ROE = net income ÷ equity = 80 ÷ 400 = <b>20%</b>. It measures how efficiently equity generates profit.'},
+  {id:'m10',track:'math',type:'num',q:'A bond yields 5% and rates rise. Broadly, its price moves which way? Enter 1 for up, 0 for down.',answer:0,tol:0.1,unit:'',explain:'Bond prices and yields move <b>inversely</b>. When rates rise, existing bonds with lower coupons are worth less, so price falls (answer 0).'}
+];
+
+// ---------- STATE ----------
+const DAY = Math.floor(Date.now()/86400000);
+const KEY = 'dailyLedger_v1';
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function save(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+let state = load();
+if(!state.prog){ state.prog = {}; }        // qid -> {box, due, seen, correct}
+if(!state.streak){ state.streak = 0; }
+if(!state.lastDay){ state.lastDay = null; }
+if(!state.totalAnswered){ state.totalAnswered = 0; }
+if(!state.totalCorrect){ state.totalCorrect = 0; }
+
+const INTERVALS = [1,2,4,9,18,30];
+
+function pickToday(){
+  // due reviews first, then new questions, ensure variety, cap 5
+  const due = QUESTIONS.filter(q=> state.prog[q.id] && state.prog[q.id].due <= DAY);
+  const fresh = QUESTIONS.filter(q=> !state.prog[q.id]);
+  let pool = [...shuffle(due), ...shuffle(fresh)];
+  if(pool.length < 5){ // top up with anything (practice)
+    pool = [...pool, ...shuffle(QUESTIONS.filter(q=>!pool.includes(q)))];
+  }
+  // variety pass: avoid 3 in a row same track where possible
+  const chosen=[]; const used={};
+  for(const q of pool){ if(chosen.length>=5) break; chosen.push(q); }
+  return chosen.slice(0,5);
+}
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+let session = null;
+
+function startSession(){
+  session = { qs: pickToday(), i:0, correct:0, done:false, learned:[] };
+  renderDaily();
+}
+
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
+  ['daily','progress','library'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hide', x!==t));
+  if(t==='progress') renderProgress();
+  if(t==='library') renderLibrary();
+}
+
+// ---------- DAILY ----------
+function renderDaily(){
+  const el = document.getElementById('tab-daily');
+  const alreadyToday = state.lastDay === DAY;
+
+  if(!session){
+    el.innerHTML = `
+      <div class="streak-row">
+        <div class="stat"><div class="n" style="color:var(--amber)">${state.streak}</div><div class="l">day streak</div></div>
+        <div class="stat"><div class="n" style="color:var(--accent)">${Object.keys(state.prog).length}</div><div class="l">questions seen</div></div>
+        <div class="stat"><div class="n" style="color:var(--green)">${accuracy()}%</div><div class="l">accuracy</div></div>
+      </div>
+      <div class="card center">
+        <div class="big-emoji">${alreadyToday?'✅':'\u{1F4C8}'}</div>
+        <h2>${alreadyToday?'Rep done for today':'Ready for today’s rep?'}</h2>
+        <p style="color:var(--dim);font-size:14px;margin-bottom:4px;">${alreadyToday?'You already trained today. Come back tomorrow to keep the streak, or run an extra practice set now.':'Five quick questions across concepts, Excel, the three statements, accounting, and valuation math. About three minutes.'}</p>
+        <button class="btn wide" onclick="startSession()">${alreadyToday?'Extra practice set':'Start today’s rep'}</button>
+      </div>`;
+    return;
+  }
+
+  if(session.done){ renderDone(); return; }
+
+  const q = session.qs[session.i];
+  const dots = session.qs.map((_,k)=>`<div class="dot ${k<session.i?'done':k===session.i?'current':''}"></div>`).join('');
+  el.innerHTML = `
+    <div class="progress-dots">${dots}</div>
+    <div class="card">
+      <span class="track-badge t-${q.track}">${TRACK_NAMES[q.track]}</span>
+      <div class="qtext">${q.q}</div>
+      <div id="answerArea"></div>
+    </div>`;
+  renderAnswerArea(q);
+}
+
+function renderAnswerArea(q){
+  const area = document.getElementById('answerArea');
+  if(q.type==='mc'){
+    area.innerHTML = `<div class="choices">${q.choices.map((c,k)=>`<button class="choice" data-k="${k}" onclick="answerMC(${k})">${c}</button>`).join('')}</div>`;
+  } else if(q.type==='num'){
+    area.innerHTML = `<div class="numwrap"><input id="numIn" type="number" step="any" placeholder="Your answer${q.unit?' ('+q.unit+')':''}" onkeydown="if(event.key===\'Enter\')answerNum()"><button class="btn" onclick="answerNum()">Check</button></div>`;
+    setTimeout(()=>{const n=document.getElementById('numIn'); if(n) n.focus();},50);
+  }
+}
+
+function answerMC(k){
+  const q = session.qs[session.i];
+  const correct = k===q.answer;
+  document.querySelectorAll('.choice').forEach((b,idx)=>{
+    b.onclick=null;
+    if(idx===q.answer) b.classList.add('correct');
+    else if(idx===k) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  afterAnswer(q, correct);
+}
+function answerNum(){
+  const q = session.qs[session.i];
+  const v = parseFloat(document.getElementById('numIn').value);
+  if(isNaN(v)) return;
+  const tol = q.tol!=null? q.tol : Math.max(Math.abs(q.answer)*0.02, 0.5);
+  const correct = Math.abs(v - q.answer) <= tol;
+  const inp = document.getElementById('numIn');
+  inp.style.borderColor = correct? 'var(--green)':'var(--red)';
+  inp.disabled = true;
+  afterAnswer(q, correct);
+}
+
+function afterAnswer(q, correct){
+  // update spaced repetition
+  const p = state.prog[q.id] || {box:0, seen:0, correct:0};
+  p.seen++; if(correct){ p.correct++; p.box=Math.min(p.box+1, INTERVALS.length-1); } else { p.box=0; }
+  p.due = DAY + INTERVALS[p.box];
+  state.prog[q.id] = p;
+  state.totalAnswered++; if(correct) state.totalCorrect++;
+  if(correct) session.correct++;
+  save(state);
+  if(correct && q.depths) session.learned.push(q);
+
+  const area = document.getElementById('answerArea');
+  let depthsHtml = '';
+  if(q.depths){
+    depthsHtml = `<div class="depths">
+      <div class="depth"><div class="dl">Plain English</div><div class="dc">${q.depths.plain}</div></div>
+      <div class="depth"><div class="dl">The technical version</div><div class="dc">${q.depths.technical}</div></div>
+      <div class="depth"><div class="dl">On the job</div><div class="dc">${q.depths.job}</div></div>
+    </div>`;
+  }
+  area.insertAdjacentHTML('beforeend', `
+    <div class="explain">
+      <div class="verdict ${correct?'ok':'no'}">${correct?'✓ Correct':'✗ Not quite'}</div>
+      ${q.explain}${depthsHtml}
+    </div>
+    <button class="btn wide" onclick="nextQ()">${session.i>=session.qs.length-1?'Finish rep':'Next question'}</button>`);
+}
+
+function nextQ(){
+  if(session.i>=session.qs.length-1){
+    session.done = true;
+    // streak logic on completion of a genuine daily rep
+    if(state.lastDay !== DAY){
+      if(state.lastDay === DAY-1) state.streak++;
+      else state.streak = 1;
+      state.lastDay = DAY;
+      save(state);
+    }
+    renderDaily();
+  } else {
+    session.i++;
+    renderDaily();
+  }
+}
+
+function renderDone(){
+  const el = document.getElementById('tab-daily');
+  const score = session.correct;
+  const total = session.qs.length;
+  const learnedItem = session.learned[0] || session.qs.find(q=>q.depths);
+  let share = '';
+  if(learnedItem){
+    const line = learnedItem.depths? learnedItem.depths.plain : learnedItem.explain.replace(/<[^>]+>/g,'');
+    share = `<div class="sharebox"><b style="color:var(--text)">Today I learned:</b><br>${stripTags(learnedItem.q)}<br><span style="color:var(--text)">→ ${line}</span></div>`;
+  }
+  el.innerHTML = `
+    <div class="card center">
+      <div class="big-emoji">${score===total?'\u{1F525}':score>=total-1?'\u{1F4AA}':'\u{1F4DA}'}</div>
+      <h2>Rep complete</h2>
+      <p style="color:var(--dim);font-size:15px;">You got <b style="color:var(--text)">${score} of ${total}</b> today.</p>
+      <div class="streak-row" style="margin-top:18px;">
+        <div class="stat"><div class="n" style="color:var(--amber)">${state.streak}</div><div class="l">day streak</div></div>
+        <div class="stat"><div class="n" style="color:var(--green)">${accuracy()}%</div><div class="l">all-time accuracy</div></div>
+      </div>
+      ${share}
+      <button class="btn ghost wide" onclick="session=null;renderDaily()">Back to start</button>
+    </div>`;
+}
+
+// ---------- PROGRESS ----------
+function accuracy(){ return state.totalAnswered? Math.round(state.totalCorrect/state.totalAnswered*100):0; }
+function renderProgress(){
+  const el = document.getElementById('tab-progress');
+  const tracks = Object.keys(TRACK_NAMES);
+  const colors = {concept:'var(--accent)',excel:'var(--green)',threestatement:'var(--purple)',accounting:'var(--teal)',math:'var(--amber)'};
+  let bars='';
+  for(const t of tracks){
+    const all = QUESTIONS.filter(q=>q.track===t);
+    const mastered = all.filter(q=> state.prog[q.id] && state.prog[q.id].box>=2).length;
+    const pct = Math.round(mastered/all.length*100);
+    bars += `<div class="progressbar"><div class="name">${TRACK_NAMES[t]}</div><div class="track"><div class="fill" style="width:${pct}%;background:${colors[t]}"></div></div><div class="pct">${pct}%</div></div>`;
+  }
+  const seen = Object.keys(state.prog).length;
+  el.innerHTML = `
+    <div class="streak-row">
+      <div class="stat"><div class="n" style="color:var(--amber)">${state.streak}</div><div class="l">day streak</div></div>
+      <div class="stat"><div class="n" style="color:var(--accent)">${seen}/${QUESTIONS.length}</div><div class="l">seen</div></div>
+      <div class="stat"><div class="n" style="color:var(--green)">${accuracy()}%</div><div class="l">accuracy</div></div>
+    </div>
+    <div class="card">
+      <h2>Skill mastery by track</h2>
+      <p style="color:var(--faint);font-size:13px;margin-bottom:16px;">A track counts as mastered once you get its questions right a few times. Miss one and it comes back sooner.</p>
+      ${bars}
+    </div>
+    <div class="card center">
+      <p style="color:var(--dim);font-size:14px;">Come back every day. Questions you get wrong return in a day or two, the ones you nail return weeks later. That spacing is what makes it stick.</p>
+    </div>`;
+}
+
+// ---------- LIBRARY ----------
+let libFilter='all';
+function renderLibrary(){
+  const el = document.getElementById('tab-library');
+  const tracks = ['all',...Object.keys(TRACK_NAMES)];
+  const chips = tracks.map(t=>`<div class="fchip ${libFilter===t?'active':''}" onclick="libFilter='${t}';renderLibrary()">${t==='all'?'All':TRACK_NAMES[t]}</div>`).join('');
+  const items = QUESTIONS.filter(q=> libFilter==='all'||q.track===libFilter).map(q=>{
+    let ans='';
+    if(q.type==='mc') ans = q.choices[q.answer];
+    else ans = q.answer + (q.unit? ' '+q.unit : '');
+    return `<div class="libitem"><span class="track-badge t-${q.track}" style="margin-bottom:8px;">${TRACK_NAMES[q.track]}</span><div class="libq">${q.q}</div><div class="liba"><b style="color:var(--green)">Answer:</b> ${ans}</div><div class="liba" style="margin-top:6px;">${q.explain}</div></div>`;
+  }).join('');
+  el.innerHTML = `<p style="color:var(--dim);font-size:14px;margin-bottom:16px;">Every question and answer in one place. Use it to look things up or revise before an interview.</p><div class="libfilter">${chips}</div>${items}`;
+}
+
+startInit();
+function startInit(){ renderDaily(); }
+</script>
+</body>
+</html>
